@@ -1,0 +1,15 @@
+/*
+!/backend/
+!/frontend/
+!/.gitignore
+!/Hybrid_Phishing_Detection_Project.ipynb
+
+__pycache__/
+*.py[cod]
+artifacts/
+.streamlit/
+venv/
+.venv/
+frontend/node_modules/
+frontend/dist/
+frontend/.env

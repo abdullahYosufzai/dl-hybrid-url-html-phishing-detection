@@ -1,0 +1,132 @@
+from typing import Any
+
+import torch
+from torch import nn
+from torch.nn.utils.rnn import pack_padded_sequence, pad_packed_sequence
+
+
+class HybridPhishingModel(nn.Module):
+    """Classify a webpage using URL characters and readable HTML text."""
+
+    def __init__(
+        self,
+        url_vocab_size: int,
+        html_vocab_size: int,
+        url_embedding_dim: int = 48,
+        html_embedding_dim: int = 96,
+        url_features: int = 96,
+        html_features: int = 128,
+        lstm_hidden_size: int = 96,
+        dropout: float = 0.35,
+    ) -> None:
+        super().__init__()
+
+        # Embeddings turn discrete input IDs into vectors that the network can learn.
+        self.url_embedding = nn.Embedding(
+            url_vocab_size, url_embedding_dim, padding_idx=0
+        )
+
+        # URL characters are processed by CNN filters that learn local patterns.
+        self.url_cnn = nn.Sequential(
+            nn.Conv1d(url_embedding_dim, url_features, kernel_size=3, padding=1),
+            nn.ReLU(),
+            nn.Conv1d(url_features, url_features, kernel_size=5, padding=2),
+            nn.ReLU(),
+        )
+
+        # HTML tokens use their own embedding and sequence encoder.
+        self.html_embedding = nn.Embedding(
+            html_vocab_size, html_embedding_dim, padding_idx=0
+        )
+        self.html_cnn = nn.Conv1d(
+            html_embedding_dim, html_features, kernel_size=5, padding=2
+        )
+        self.html_lstm = nn.LSTM(
+            input_size=html_features,
+            hidden_size=lstm_hidden_size,
+            batch_first=True,
+            bidirectional=True,
+        )
+
+        # Concatenated features from both branches are classified as one logit.
+        self.dropout = nn.Dropout(dropout)
+        self.classifier = nn.Sequential(
+            nn.Linear(url_features + (2 * lstm_hidden_size) + 1, 128),
+            nn.ReLU(),
+            nn.Dropout(dropout),
+            nn.Linear(128, 1),
+        )
+
+    def forward(
+        self,
+        url_ids: torch.Tensor,
+        html_ids: torch.Tensor,
+        has_html: torch.Tensor,
+    ) -> torch.Tensor:
+        # URL IDs have shape (batch, characters). Conv1d expects
+        # (batch, channels, sequence), so move the embedding dimension.
+        url_embeddings = self.url_embedding(url_ids).transpose(1, 2)
+        url_sequence = self.url_cnn(url_embeddings)
+        url_vector = self.dropout(url_sequence.amax(dim=2))
+
+        # Ignore padded HTML tokens when determining each sequence length.
+        html_lengths = html_ids.ne(0).sum(dim=1)
+        # Packed sequences require lengths of at least one, including for
+        # examples with no readable HTML.
+        packed_lengths = html_lengths.clamp(min=1).cpu()
+
+        # The CNN learns local token patterns before the BiLSTM reads context
+        # in both directions.
+        html_embeddings = self.html_embedding(html_ids).transpose(1, 2)
+        html_sequence = torch.relu(self.html_cnn(html_embeddings)).transpose(1, 2)
+        sequence_mask = (
+            torch.arange(html_ids.size(1), device=html_ids.device).unsqueeze(0)
+            < packed_lengths.to(html_ids.device).unsqueeze(1)
+        )
+        html_sequence = html_sequence.masked_fill(
+            ~sequence_mask.unsqueeze(2), 0.0
+        )
+
+        packed = pack_padded_sequence(
+            html_sequence,
+            packed_lengths,
+            batch_first=True,
+            enforce_sorted=False,
+        )
+        packed_output, _ = self.html_lstm(packed)
+        html_output, _ = pad_packed_sequence(
+            packed_output, batch_first=True, total_length=html_ids.size(1)
+        )
+        html_output = html_output.masked_fill(~sequence_mask.unsqueeze(2), -torch.inf)
+        html_vector = html_output.amax(dim=1)
+
+        # A missing HTML input contributes a zero vector, while has_html tells
+        # the classifier that the modality was unavailable.
+        html_vector = torch.where(
+            has_html.unsqueeze(1).bool(), html_vector, torch.zeros_like(html_vector)
+        )
+        html_vector = self.dropout(html_vector)
+
+        # Late fusion: join the URL vector, HTML vector, and availability flag.
+        fused = torch.cat((url_vector, html_vector, has_html.unsqueeze(1)), dim=1)
+        return self.classifier(fused).squeeze(1)
+
+
+def model_config_from_checkpoint(checkpoint: dict[str, Any]) -> dict[str, int | float]:
+    """Read the exact model settings saved with a trained checkpoint."""
+    config = checkpoint.get("model_config")
+    if not isinstance(config, dict):
+        raise ValueError("Checkpoint is missing its model_config.")
+    expected_keys = {
+        "url_vocab_size",
+        "html_vocab_size",
+        "url_embedding_dim",
+        "html_embedding_dim",
+        "url_features",
+        "html_features",
+        "lstm_hidden_size",
+        "dropout",
+    }
+    if set(config) != expected_keys:
+        raise ValueError("Checkpoint has an incomplete or unsupported model_config.")
+    return config
