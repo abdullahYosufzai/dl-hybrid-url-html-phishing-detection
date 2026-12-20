@@ -3,6 +3,7 @@
 !/frontend/
 !/.gitignore
 !/Hybrid_Phishing_Detection_Project.ipynb
+!/research_papers
 
 __pycache__/
 *.py[cod]
