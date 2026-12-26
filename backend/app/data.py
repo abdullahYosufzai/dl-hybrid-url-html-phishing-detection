@@ -4,7 +4,7 @@ import sys
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterable
+from typing import Iterable, Mapping
 
 import torch
 from bs4 import BeautifulSoup
@@ -79,6 +79,31 @@ def load_records(path: Path, max_html_chars: int) -> list[CsvRecord]:
     if not records:
         raise ValueError(f"{path} contains no data rows.")
     return records
+
+
+def validate_split_isolation(split_records: Mapping[str, Iterable[CsvRecord]]) -> None:
+    """Reject duplicate URLs within or across dataset splits."""
+    seen_urls: dict[str, str] = {}
+    duplicate_count = 0
+    examples: list[str] = []
+
+    for split_name, records in split_records.items():
+        for record in records:
+            previous_split = seen_urls.get(record.url)
+            if previous_split is not None:
+                duplicate_count += 1
+                if len(examples) < 3:
+                    examples.append(
+                        f"{record.url!r} ({previous_split}, {split_name})"
+                    )
+                continue
+            seen_urls[record.url] = split_name
+
+    if duplicate_count:
+        raise ValueError(
+            f"Found {duplicate_count} duplicate URLs within or across dataset "
+            f"splits; examples: {', '.join(examples)}."
+        )
 
 
 def build_url_vocabulary(records: Iterable[CsvRecord]) -> dict[str, int]:

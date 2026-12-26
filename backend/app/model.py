@@ -69,42 +69,51 @@ class HybridPhishingModel(nn.Module):
         url_sequence = self.url_cnn(url_embeddings)
         url_vector = self.dropout(url_sequence.amax(dim=2))
 
-        # Ignore padded HTML tokens when determining each sequence length.
-        html_lengths = html_ids.ne(0).sum(dim=1)
-        # Packed sequences require lengths of at least one, including for
-        # examples with no readable HTML.
-        packed_lengths = html_lengths.clamp(min=1).cpu()
+        # Skip the expensive HTML encoder for samples whose HTML modality is
+        # absent; those samples contribute the same zero vector as before.
+        html_indices = torch.nonzero(has_html.bool(), as_tuple=True)[0]
+        html_vector = self.html_embedding.weight.new_zeros(
+            (html_ids.size(0), 2 * self.html_lstm.hidden_size)
+        )
+        if html_indices.numel():
+            available_html_ids = html_ids.index_select(0, html_indices)
+            html_lengths = available_html_ids.ne(0).sum(dim=1)
+            packed_lengths = html_lengths.clamp(min=1).cpu()
 
-        # The CNN learns local token patterns before the BiLSTM reads context
-        # in both directions.
-        html_embeddings = self.html_embedding(html_ids).transpose(1, 2)
-        html_sequence = torch.relu(self.html_cnn(html_embeddings)).transpose(1, 2)
-        sequence_mask = (
-            torch.arange(html_ids.size(1), device=html_ids.device).unsqueeze(0)
-            < packed_lengths.to(html_ids.device).unsqueeze(1)
-        )
-        html_sequence = html_sequence.masked_fill(
-            ~sequence_mask.unsqueeze(2), 0.0
-        )
+            # The CNN learns local token patterns before the BiLSTM reads context
+            # in both directions.
+            html_embeddings = self.html_embedding(available_html_ids).transpose(1, 2)
+            html_sequence = torch.relu(self.html_cnn(html_embeddings)).transpose(1, 2)
+            sequence_mask = (
+                torch.arange(
+                    available_html_ids.size(1), device=available_html_ids.device
+                ).unsqueeze(0)
+                < packed_lengths.to(available_html_ids.device).unsqueeze(1)
+            )
+            html_sequence = html_sequence.masked_fill(
+                ~sequence_mask.unsqueeze(2), 0.0
+            )
 
-        packed = pack_padded_sequence(
-            html_sequence,
-            packed_lengths,
-            batch_first=True,
-            enforce_sorted=False,
-        )
-        packed_output, _ = self.html_lstm(packed)
-        html_output, _ = pad_packed_sequence(
-            packed_output, batch_first=True, total_length=html_ids.size(1)
-        )
-        html_output = html_output.masked_fill(~sequence_mask.unsqueeze(2), -torch.inf)
-        html_vector = html_output.amax(dim=1)
+            packed = pack_padded_sequence(
+                html_sequence,
+                packed_lengths,
+                batch_first=True,
+                enforce_sorted=False,
+            )
+            packed_output, _ = self.html_lstm(packed)
+            html_output, _ = pad_packed_sequence(
+                packed_output,
+                batch_first=True,
+                total_length=available_html_ids.size(1),
+            )
+            html_output = html_output.masked_fill(
+                ~sequence_mask.unsqueeze(2), -torch.inf
+            )
+            available_html_vector = html_output.amax(dim=1)
+            html_vector = html_vector.index_copy(
+                0, html_indices, available_html_vector
+            )
 
-        # A missing HTML input contributes a zero vector, while has_html tells
-        # the classifier that the modality was unavailable.
-        html_vector = torch.where(
-            has_html.unsqueeze(1).bool(), html_vector, torch.zeros_like(html_vector)
-        )
         html_vector = self.dropout(html_vector)
 
         # Late fusion: join the URL vector, HTML vector, and availability flag.

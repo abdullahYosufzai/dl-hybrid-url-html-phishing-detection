@@ -23,11 +23,11 @@ compphish_only/
 │   ├── training/
 │   │   └── train.py                # Model training and evaluation
 │   ├── datasets/
+│   │   ├── final_hybrid_dataset.csv
+│   │   ├── compphish_hybrid.csv
 │   │   ├── train.csv
 │   │   ├── val.csv
 │   │   ├── test.csv
-│   │   ├── test_samples_for_demo.csv
-│   │   └── compphish_clean.csv
 │   ├── artifacts/
 │   │   ├── best_model.pt
 │   │   └── training and evaluation reports
@@ -89,13 +89,26 @@ the project root, with the backend virtual environment active, run:
 python -m backend.training.train
 ```
 
+For a quick CPU run, reduce the number of epochs explicitly (for example,
+`python -m backend.training.train --epochs 1`). The default remains 12 epochs.
+
 The training script reads the split datasets from `backend/datasets/` and
 writes the best checkpoint, metrics, history, and training plot to
 `backend/artifacts/`. It selects the model using validation F1 and reports
-metrics on the test split after training.
+metrics on the test split after training. Before training, it checks that no
+URL is duplicated within or shared between the train, validation, and test
+splits. The generated `test_metrics.json` records the test sample count and
+row counts for all three splits so the report can be matched to the datasets
+used for that run.
 
-The existing checkpoint is already at `backend/artifacts/best_model.pt`, so
-training is not needed to run the application unless you want to retrain.
+In the recovered dataset in this workspace, only 12,611 of 476,048 rows
+contain readable HTML after preprocessing. Aggregate metrics therefore mostly
+measure URL-only performance; evaluate the HTML-present subset separately
+before drawing conclusions about multimodal performance.
+
+Dataset files and model artifacts are excluded from Git because of their
+size. If you replace or restore the CSV files, retrain the model so the
+checkpoint and evaluation report correspond to those exact splits.
 
 ## Run the backend
 

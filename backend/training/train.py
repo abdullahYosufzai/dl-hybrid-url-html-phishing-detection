@@ -1,3 +1,4 @@
+import argparse
 import json
 import random
 from collections import Counter
@@ -27,6 +28,7 @@ from backend.app.data import (
     build_html_vocabulary,
     build_url_vocabulary,
     load_records,
+    validate_split_isolation,
 )
 from backend.app.model import HybridPhishingModel
 
@@ -178,6 +180,17 @@ def save_training_plots(history: dict[str, list[float]]) -> None:
 
 def main() -> None:
     """Train the hybrid model, select a checkpoint, and evaluate the test set."""
+    parser = argparse.ArgumentParser(description=main.__doc__)
+    parser.add_argument(
+        "--epochs",
+        type=int,
+        default=DEFAULT_CONFIG.epochs,
+        help=f"training epochs (default: {DEFAULT_CONFIG.epochs})",
+    )
+    args = parser.parse_args()
+    if args.epochs < 1:
+        parser.error("--epochs must be at least 1")
+
     random.seed(DEFAULT_CONFIG.seed)
     torch.manual_seed(DEFAULT_CONFIG.seed)
     if torch.cuda.is_available():
@@ -197,6 +210,7 @@ def main() -> None:
         split: load_records(path, DEFAULT_CONFIG.html_max_chars)
         for split, path in split_paths.items()
     }
+    validate_split_isolation(records)
     for split, split_records in records.items():
         print_dataset_summary(split, split_records, split_paths[split])
 
@@ -260,7 +274,7 @@ def main() -> None:
     best_f1 = -1.0
 
     # Train, then choose the checkpoint with the best validation F1.
-    for epoch in range(1, DEFAULT_CONFIG.epochs + 1):
+    for epoch in range(1, args.epochs + 1):
         train_loss, train_accuracy, _, _ = run_epoch(
             model, loaders["train"], criterion, device, optimizer
         )
@@ -276,7 +290,7 @@ def main() -> None:
         history["val_f1"].append(val_metrics["f1"])
 
         print(
-            f"Epoch {epoch:02d}/{DEFAULT_CONFIG.epochs} | "
+            f"Epoch {epoch:02d}/{args.epochs} | "
             f"train loss={train_loss:.4f}, accuracy={train_accuracy:.4f} | "
             f"val loss={val_loss:.4f}, accuracy={val_accuracy:.4f}, "
             f"F1={val_metrics['f1']:.4f}"
@@ -311,10 +325,15 @@ def main() -> None:
     )
     test_metrics = classification_metrics(test_probabilities, test_targets)
     test_metrics["loss"] = test_loss
+    test_metrics["test_samples"] = len(test_targets)
+    test_metrics["dataset_rows"] = {
+        split: len(split_records) for split, split_records in records.items()
+    }
     with (ARTIFACTS_DIR / "test_metrics.json").open("w", encoding="utf-8") as file:
         json.dump(test_metrics, file, indent=2)
 
     print("\nBest validation F1:", f"{best_f1:.4f}")
+    print(f"Test samples: {test_metrics['test_samples']:,}")
     print("Test metrics:")
     for metric in ("loss", "accuracy", "precision", "recall", "f1", "auc"):
         print(f"  {metric}: {test_metrics[metric]:.4f}")
