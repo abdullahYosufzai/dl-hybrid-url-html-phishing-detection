@@ -3,43 +3,6 @@ import { useEffect, useRef, useState } from "react";
 const API_URL = (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000")
   .replace(/\/+$/, "");
 
-const trainingHistory = {
-  trainLoss: [
-    0.2975, 0.1301, 0.0901, 0.0643, 0.0542, 0.0417,
-    0.0306, 0.0336, 0.0287, 0.0155, 0.0183, 0.0133,
-  ],
-  validationLoss: [
-    0.1497, 0.1144, 0.0966, 0.1000, 0.0935, 0.0996,
-    0.1327, 0.1159, 0.0899, 0.1451, 0.1081, 0.1092,
-  ],
-  trainAccuracy: [
-    0.8730, 0.9538, 0.9695, 0.9791, 0.9816, 0.9868,
-    0.9890, 0.9881, 0.9904, 0.9953, 0.9932, 0.9958,
-  ],
-  validationAccuracy: [
-    0.9410, 0.9650, 0.9678, 0.9610, 0.9700, 0.9646,
-    0.9637, 0.9664, 0.9705, 0.9632, 0.9714, 0.9723,
-  ],
-};
-
-const rocPoints = [
-  [0, 0], [0.0008, 0.3842], [0.0008, 0.476], [0.0008, 0.5269],
-  [0.0008, 0.5569], [0.0008, 0.5828], [0.0008, 0.5988], [0.0008, 0.6198],
-  [0.0008, 0.6387], [0.0017, 0.6597], [0.0017, 0.7615], [0.0033, 0.7844],
-  [0.0067, 0.8593], [0.01, 0.9271], [0.0133, 0.9421], [0.0208, 0.9551],
-  [0.0258, 0.9611], [0.0341, 0.9671], [0.0416, 0.9721], [0.0508, 0.976],
-  [0.0699, 0.981], [0.0974, 0.986], [0.1424, 0.989], [0.1965, 0.993],
-  [0.2365, 0.997], [1, 1],
-];
-
-const metricCards = [
-  { label: "Accuracy", value: "96.69%" },
-  { label: "Precision", value: "96.13%" },
-  { label: "Recall", value: "96.61%" },
-  { label: "F1-score", value: "96.37%" },
-  { label: "ROC AUC", value: "99.36%" },
-];
-
 function chartPath(values, min, max) {
   const left = 35;
   const top = 12;
@@ -47,14 +10,14 @@ function chartPath(values, min, max) {
   const height = 94;
   return values
     .map((value, index) => {
-      const x = left + (index / (values.length - 1)) * width;
+      const x = left + (values.length > 1 ? index / (values.length - 1) : 0.5) * width;
       const y = top + height - ((value - min) / (max - min)) * height;
       return `${index === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`;
     })
     .join(" ");
 }
 
-function LineChart({ title, train, validation, min, max, percent = false }) {
+function LineChart({ title, train, validation, min, max, epochs, percent = false }) {
   const trainPath = chartPath(train, min, max);
   const validationPath = chartPath(validation, min, max);
   const yLabel = (value) => (percent ? `${Math.round(value * 100)}%` : value.toFixed(2));
@@ -63,7 +26,7 @@ function LineChart({ title, train, validation, min, max, percent = false }) {
     <div className="details-chart-card">
       <h4>{title}</h4>
       <svg
-        aria-label={`${title}: training and validation over 12 epochs`}
+        aria-label={`${title}: training and validation over ${epochs} ${epochs === 1 ? "epoch" : "epochs"}`}
         className="details-line-chart"
         role="img"
         viewBox="0 0 330 138"
@@ -84,7 +47,9 @@ function LineChart({ title, train, validation, min, max, percent = false }) {
         <path d={trainPath} className="chart-train-line" />
         <path d={validationPath} className="chart-validation-line" />
         <text x="35" y="124" className="chart-axis-label">1</text>
-        <text x="305" y="124" textAnchor="end" className="chart-axis-label">12 epochs</text>
+        <text x="305" y="124" textAnchor="end" className="chart-axis-label">
+          {epochs} {epochs === 1 ? "epoch" : "epochs"}
+        </text>
       </svg>
       <div className="chart-legend">
         <span><i className="legend-train" />Training</span>
@@ -94,17 +59,17 @@ function LineChart({ title, train, validation, min, max, percent = false }) {
   );
 }
 
-function ConfusionMatrix() {
+function ConfusionMatrix({ matrix, testSamples }) {
   const cells = [
-    { value: "1,162", caption: "True legitimate", tone: "matrix-correct" },
-    { value: "39", caption: "False phishing alert", tone: "matrix-error" },
-    { value: "34", caption: "Missed phishing", tone: "matrix-error" },
-    { value: "968", caption: "True phishing", tone: "matrix-correct-strong" },
+    { value: matrix[0][0].toLocaleString(), caption: "True legitimate", tone: "matrix-correct" },
+    { value: matrix[0][1].toLocaleString(), caption: "False phishing alert", tone: "matrix-error" },
+    { value: matrix[1][0].toLocaleString(), caption: "Missed phishing", tone: "matrix-error" },
+    { value: matrix[1][1].toLocaleString(), caption: "True phishing", tone: "matrix-correct-strong" },
   ];
 
   return (
     <div className="details-chart-card">
-      <h4>Confusion matrix <span>Test set · 2,203 samples</span></h4>
+      <h4>Confusion matrix <span>Test set · {testSamples.toLocaleString()} samples</span></h4>
       <div className="matrix-layout">
         <span className="matrix-y-label">Actual</span>
         <div className="matrix-content">
@@ -131,42 +96,38 @@ function ConfusionMatrix() {
   );
 }
 
-function RocChart() {
-  const points = rocPoints
-    .map(([fpr, tpr], index) => {
-      const x = 36 + fpr * 270;
-      const y = 111 - tpr * 92;
-      return `${index === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`;
-    })
-    .join(" ");
-
+function DatasetCoverageCard({ dataset }) {
+  const sources = Object.entries(dataset.source_distribution);
+  const sourceTotal = dataset.total_rows;
+  const htmlPercent = (dataset.readable_html_rows / sourceTotal) * 100;
   return (
     <div className="details-chart-card">
-      <h4>ROC curve <span>AUC 0.9936</span></h4>
-      <svg
-        aria-label="Test-set ROC curve, area under the curve 0.9936"
-        className="details-roc-chart"
-        role="img"
-        viewBox="0 0 330 145"
-      >
-        <line x1="36" x2="306" y1="111" y2="19" className="chart-grid-line chart-diagonal" />
-        <line x1="36" x2="306" y1="111" y2="111" className="chart-axis-line" />
-        <line x1="36" x2="36" y1="19" y2="111" className="chart-axis-line" />
-        <path d={points} className="chart-roc-line" />
-        <text x="171" y="136" textAnchor="middle" className="chart-axis-label">False positive rate</text>
-        <text x="14" y="65" textAnchor="middle" className="chart-axis-label" transform="rotate(-90 14 65)">True positive rate</text>
-      </svg>
-      <p className="details-chart-note">Curve sampled from the held-out test predictions.</p>
+      <h4>Dataset source coverage</h4>
+      <div className="coverage-html-summary">
+        <strong>{dataset.readable_html_rows.toLocaleString()} rows contain readable HTML</strong>
+        <span>{htmlPercent.toFixed(2)}% of the recovered dataset</span>
+        <div className="coverage-track" aria-hidden="true">
+          <span style={{ width: `${htmlPercent}%` }} />
+        </div>
+      </div>
+      <div className="source-count-list">
+        {sources.map(([source, count]) => (
+          <div key={source}>
+            <span>{source}</span>
+            <strong>{count.toLocaleString()}</strong>
+            <small>{((count / sourceTotal) * 100).toFixed(1)}%</small>
+          </div>
+        ))}
+      </div>
+      <p className="details-chart-note">
+        Aggregate test metrics mostly reflect URL-only samples; HTML-present
+        subgroup results have not been calculated.
+      </p>
     </div>
   );
 }
 
-function ClassDistributionChart() {
-  const splits = [
-    { name: "Train", legitimate: 5602, phishing: 4677 },
-    { name: "Validation", legitimate: 1200, phishing: 1003 },
-    { name: "Test", legitimate: 1201, phishing: 1002 },
-  ];
+function ClassDistributionChart({ splits }) {
   const barX = 80;
   const barWidth = 175;
 
@@ -181,8 +142,8 @@ function ClassDistributionChart() {
       >
         {splits.map((split, index) => {
           const y = 42 + index * 34;
-          const total = split.legitimate + split.phishing;
-          const legitimateWidth = (split.legitimate / total) * barWidth;
+          const total = split.class_distribution.legitimate + split.class_distribution.phishing;
+          const legitimateWidth = (split.class_distribution.legitimate / total) * barWidth;
           const phishingWidth = barWidth - legitimateWidth;
           return (
             <g key={split.name}>
@@ -197,7 +158,7 @@ function ClassDistributionChart() {
                 className="class-bar-phishing"
               />
               <text x="264" y={y + 11} className="chart-count-label">
-                {split.legitimate.toLocaleString()} / {split.phishing.toLocaleString()}
+                {split.class_distribution.legitimate.toLocaleString()} / {split.class_distribution.phishing.toLocaleString()}
               </text>
             </g>
           );
@@ -212,22 +173,17 @@ function ClassDistributionChart() {
   );
 }
 
-function SplitSizeChart() {
-  const splits = [
-    { name: "Train", value: 10279 },
-    { name: "Validation", value: 2203 },
-    { name: "Test", value: 2203 },
-  ];
+function SplitSizeChart({ splits, total }) {
   const baseline = 112;
   const chartHeight = 75;
-  const maxValue = 11000;
+  const maxValue = Math.max(...splits.map((split) => split.rows));
   const positions = [86, 169, 252];
 
   return (
     <div className="details-chart-card">
-      <h4>Dataset split sizes <span>14,685 total</span></h4>
+      <h4>Dataset split sizes <span>{total.toLocaleString()} total</span></h4>
       <svg
-        aria-label="Train 10,279; validation 2,203; test 2,203 samples"
+        aria-label={splits.map((split) => `${split.name} ${split.rows.toLocaleString()}`).join("; ")}
         className="details-split-chart"
         role="img"
         viewBox="0 0 340 145"
@@ -238,7 +194,7 @@ function SplitSizeChart() {
         })}
         <line x1="42" x2="312" y1={baseline} y2={baseline} className="chart-axis-line" />
         {splits.map((split, index) => {
-          const height = (split.value / maxValue) * chartHeight;
+          const height = (split.rows / maxValue) * chartHeight;
           const x = positions[index];
           return (
             <g key={split.name}>
@@ -251,7 +207,7 @@ function SplitSizeChart() {
                 className={`split-bar split-bar-${index}`}
               />
               <text x={x + 19} y={baseline - height - 7} textAnchor="middle" className="chart-count-label">
-                {split.value.toLocaleString()}
+                {split.rows.toLocaleString()}
               </text>
               <text x={x + 19} y="128" textAnchor="middle" className="chart-axis-label">
                 {split.name}
@@ -331,11 +287,79 @@ function SampleTableRows({ expanded, onToggle, row }) {
 export default function ProjectDetails({ onClose }) {
   const closeButtonRef = useRef(null);
   const drawerRef = useRef(null);
+  const [projectInfo, setProjectInfo] = useState(null);
+  const [projectInfoLoading, setProjectInfoLoading] = useState(true);
+  const [projectInfoError, setProjectInfoError] = useState("");
+  const [projectInfoAttempt, setProjectInfoAttempt] = useState(0);
   const [showSamples, setShowSamples] = useState(false);
   const [sampleRecords, setSampleRecords] = useState([]);
   const [samplesLoading, setSamplesLoading] = useState(false);
   const [samplesError, setSamplesError] = useState("");
   const [expandedSampleUrl, setExpandedSampleUrl] = useState(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    async function loadProjectInfo() {
+      setProjectInfoLoading(true);
+      setProjectInfoError("");
+      try {
+        const response = await fetch(`${API_URL}/project-info`, {
+          signal: controller.signal,
+        });
+        const payload = await response.json();
+        if (!response.ok) {
+          throw new Error(
+            typeof payload.detail === "string"
+              ? payload.detail
+              : "Project information could not be loaded.",
+          );
+        }
+        if (!payload.dataset?.splits || !payload.metrics || !payload.history) {
+          throw new Error("The project information API returned incomplete data.");
+        }
+        setProjectInfo(payload);
+      } catch (requestError) {
+        if (requestError.name === "AbortError") return;
+        setProjectInfoError(
+          requestError instanceof Error
+            ? requestError.message
+            : "Unable to reach the project information service.",
+        );
+      } finally {
+        if (!controller.signal.aborted) setProjectInfoLoading(false);
+      }
+    }
+    loadProjectInfo();
+    return () => controller.abort();
+  }, [projectInfoAttempt]);
+
+  const dataset = projectInfo?.dataset;
+  const metrics = projectInfo?.metrics;
+  const history = projectInfo?.history;
+  const splits = dataset
+    ? Object.entries(dataset.splits).map(([key, split]) => ({
+      ...split,
+      key,
+      name: key === "val" ? "Validation" : key[0].toUpperCase() + key.slice(1),
+    }))
+    : [];
+  const classCounts = dataset?.class_distribution;
+  const htmlPercent = dataset
+    ? (dataset.readable_html_rows / dataset.total_rows) * 100
+    : 0;
+  const metricCards = metrics
+    ? [
+      { label: "Accuracy", value: `${(metrics.accuracy * 100).toFixed(2)}%` },
+      { label: "Precision", value: `${(metrics.precision * 100).toFixed(2)}%` },
+      { label: "Recall", value: `${(metrics.recall * 100).toFixed(2)}%` },
+      { label: "F1-score", value: `${(metrics.f1 * 100).toFixed(2)}%` },
+      { label: "ROC AUC", value: `${(metrics.auc * 100).toFixed(2)}%` },
+    ]
+    : [];
+  const epochs = history?.train_loss.length ?? 0;
+  const bestValidationF1 = history?.val_f1.length
+    ? Math.max(...history.val_f1)
+    : 0;
 
   async function loadSamples() {
     setSamplesLoading(true);
@@ -444,35 +468,77 @@ export default function ProjectDetails({ onClose }) {
         </header>
 
         <div className="details-scroll">
+          {projectInfoLoading ? (
+            <div className="project-info-state" role="status">
+              <span className="spinner samples-spinner" aria-hidden="true" />
+              Loading current dataset and evaluation details…
+            </div>
+          ) : projectInfoError ? (
+            <div className="project-info-error" role="alert">
+              <p>{projectInfoError}</p>
+              <button
+                className="samples-retry"
+                onClick={() => setProjectInfoAttempt((attempt) => attempt + 1)}
+                type="button"
+              >
+                Retry
+              </button>
+            </div>
+          ) : projectInfo && (
+          <>
           <section className="details-section">
             <div className="details-section-heading">
               <div>
-                <p className="eyebrow">CompPhish dataset</p>
+                <p className="eyebrow">Recovered multi-source dataset</p>
                 <h3>Dataset information</h3>
               </div>
-              <span className="details-total">14,685 <small>total samples</small></span>
+              <span className="details-total">
+                {dataset.total_rows.toLocaleString()}
+                <small>total samples</small>
+              </span>
             </div>
             <div className="split-grid">
-              <div><strong>10,279</strong><span>Training</span></div>
-              <div><strong>2,203</strong><span>Validation</span></div>
-              <div><strong>2,203</strong><span>Test</span></div>
+              {splits.map((split) => (
+                <div key={split.key}>
+                  <strong>{split.rows.toLocaleString()}</strong>
+                  <span>{split.name}</span>
+                </div>
+              ))}
             </div>
             <div className="class-distribution">
               <div className="distribution-heading">
                 <strong>Class distribution</strong>
                 <span>Across all splits</span>
               </div>
-              <div aria-label="Legitimate 8,003; Phishing 6,682" className="distribution-track" role="img">
-                <span className="distribution-legitimate" />
-                <span className="distribution-phishing" />
+              <div
+                aria-label={`Legitimate ${classCounts.legitimate.toLocaleString()}; Phishing ${classCounts.phishing.toLocaleString()}`}
+                className="distribution-track"
+                role="img"
+              >
+                <span
+                  className="distribution-legitimate"
+                  style={{ width: `${(classCounts.legitimate / dataset.total_rows) * 100}%` }}
+                />
+                <span
+                  className="distribution-phishing"
+                  style={{ width: `${(classCounts.phishing / dataset.total_rows) * 100}%` }}
+                />
               </div>
               <div className="distribution-legend">
-                <span><i className="class-dot legitimate-dot" />Legitimate <b>8,003 · 54.5%</b></span>
-                <span><i className="class-dot phishing-dot" />Phishing <b>6,682 · 45.5%</b></span>
+                <span>
+                  <i className="class-dot legitimate-dot" />Legitimate
+                  <b>{classCounts.legitimate.toLocaleString()} · {((classCounts.legitimate / dataset.total_rows) * 100).toFixed(1)}%</b>
+                </span>
+                <span>
+                  <i className="class-dot phishing-dot" />Phishing
+                  <b>{classCounts.phishing.toLocaleString()} · {((classCounts.phishing / dataset.total_rows) * 100).toFixed(1)}%</b>
+                </span>
               </div>
             </div>
             <div className="samples-heading">
-              <h4 className="details-subheading">Dataset Samples <span>20 real CompPhish records</span></h4>
+              <h4 className="details-subheading">
+                Dataset Samples <span>20 balanced held-out records across sources</span>
+              </h4>
               <button
                 aria-controls="dataset-samples-table"
                 aria-expanded={showSamples}
@@ -509,7 +575,7 @@ export default function ProjectDetails({ onClose }) {
                       </span>
                       <span>Scroll to view all records</span>
                     </div>
-                    <div className="details-table-wrap samples-table-wrap" tabIndex={0} role="region" aria-label="CompPhish sample records">
+                    <div className="details-table-wrap samples-table-wrap" tabIndex={0} role="region" aria-label="Held-out dataset sample records">
                       <table className="details-table samples-table">
                         <thead>
                           <tr><th>URL</th><th>HTML preview</th><th>Label</th><th>Source</th></tr>
@@ -537,23 +603,38 @@ export default function ProjectDetails({ onClose }) {
               <div>
                 <h4 className="details-subheading">Column data types</h4>
                 <dl className="dtype-list">
-                  <div><dt>url</dt><dd>object · text</dd></div>
-                  <div><dt>html</dt><dd>object · text</dd></div>
-                  <div><dt>label</dt><dd>int64 · binary</dd></div>
-                  <div><dt>source</dt><dd>object · category</dd></div>
+                  {Object.entries(dataset.columns).map(([column, dtype]) => (
+                    <div key={column}><dt>{column}</dt><dd>{dtype}</dd></div>
+                  ))}
                 </dl>
               </div>
               <div>
                 <h4 className="details-subheading">Dataset summary</h4>
                 <dl className="dtype-list">
-                  <div><dt>Combined shape</dt><dd>14,685 × 4</dd></div>
-                  <div><dt>URL length</dt><dd>mean 39.95 · max 6,310</dd></div>
-                  <div><dt>HTML length</dt><dd>mean 64,921 · max 100,000</dd></div>
+                  <div>
+                    <dt>Combined shape</dt>
+                    <dd>{dataset.total_rows.toLocaleString()} × {dataset.column_count}</dd>
+                  </div>
+                  <div>
+                    <dt>URL length</dt>
+                    <dd>mean {dataset.url_length.mean.toFixed(1)} · max {dataset.url_length.max.toLocaleString()}</dd>
+                  </div>
+                  <div>
+                    <dt>Readable HTML rows</dt>
+                    <dd>{dataset.readable_html_rows.toLocaleString()} · {htmlPercent.toFixed(2)}%</dd>
+                  </div>
+                  <div>
+                    <dt>Cleaned text length</dt>
+                    <dd>mean {dataset.cleaned_html_text_length.mean.toFixed(1)} · max {dataset.cleaned_html_text_length.max.toLocaleString()}</dd>
+                  </div>
                   <div><dt>Label values</dt><dd>0 legitimate · 1 phishing</dd></div>
                 </dl>
               </div>
             </div>
-            <p className="details-note">Length statistics are raw character counts across train, validation, and test files. HTML is truncated to 20,000 characters for model input.</p>
+            <p className="details-note">
+              HTML text statistics include only {dataset.cleaned_html_text_length.rows_with_text.toLocaleString()} rows with readable text after cleaning.
+              Raw HTML is limited to 20,000 characters before preprocessing.
+            </p>
           </section>
 
           <section className="details-section">
@@ -562,7 +643,9 @@ export default function ProjectDetails({ onClose }) {
                 <p className="eyebrow">Character + content analysis</p>
                 <h3>Model information</h3>
               </div>
-              <span className="epoch-badge">12 epochs</span>
+              <span className="epoch-badge">
+                {epochs} {epochs === 1 ? "epoch" : "epochs"} · 12 default
+              </span>
             </div>
             <div className="architecture-card">
               <div><span className="architecture-icon">URL</span><span><strong>URL branch</strong><small>Character-level CNN</small></span></div>
@@ -573,10 +656,12 @@ export default function ProjectDetails({ onClose }) {
             </div>
             <div className="best-score-row">
               <span>Best validation F1</span>
-              <strong>96.95%</strong>
+              <strong>{(bestValidationF1 * 100).toFixed(2)}%</strong>
               <small>Selected checkpoint</small>
             </div>
-            <h4 className="details-subheading">Final test metrics <span>2,203 held-out samples</span></h4>
+            <h4 className="details-subheading">
+              Final test metrics <span>{metrics.test_samples.toLocaleString()} held-out samples</span>
+            </h4>
             <div className="metric-grid">
               {metricCards.map((metric) => (
                 <div className="metric-tile" key={metric.label}>
@@ -594,12 +679,30 @@ export default function ProjectDetails({ onClose }) {
               </div>
             </div>
             <div className="details-chart-grid">
-              <ClassDistributionChart />
-              <SplitSizeChart />
-              <LineChart title="Training & validation loss" train={trainingHistory.trainLoss} validation={trainingHistory.validationLoss} min={0} max={0.32} />
-              <LineChart title="Training & validation accuracy" train={trainingHistory.trainAccuracy} validation={trainingHistory.validationAccuracy} min={0.85} max={1} percent />
-              <ConfusionMatrix />
-              <RocChart />
+              <ClassDistributionChart splits={splits} />
+              <SplitSizeChart splits={splits} total={dataset.total_rows} />
+              <LineChart
+                title="Training & validation loss"
+                train={history.train_loss}
+                validation={history.val_loss}
+                min={0}
+                max={Math.max(...history.train_loss, ...history.val_loss) * 1.1}
+                epochs={epochs}
+              />
+              <LineChart
+                title="Training & validation accuracy"
+                train={history.train_accuracy}
+                validation={history.val_accuracy}
+                min={0.85}
+                max={1}
+                epochs={epochs}
+                percent
+              />
+              <ConfusionMatrix
+                matrix={metrics.confusion_matrix}
+                testSamples={metrics.test_samples}
+              />
+              <DatasetCoverageCard dataset={dataset} />
             </div>
           </section>
 
@@ -612,6 +715,8 @@ export default function ProjectDetails({ onClose }) {
             </p>
             <span className="runtime-note">Device selection: automatic · CUDA / CPU</span>
           </section>
+          </>
+          )}
         </div>
       </section>
     </div>

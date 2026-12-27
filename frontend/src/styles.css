@@ -1221,6 +1221,28 @@ textarea {
   line-height: 1.55;
 }
 
+.project-info-state,
+.project-info-error {
+  display: flex;
+  min-height: 180px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  color: #758197;
+  font-size: 12px;
+  text-align: center;
+}
+
+.project-info-error {
+  flex-direction: column;
+  color: #a33c4a;
+}
+
+.project-info-error p {
+  margin: 0;
+}
+
 .epoch-badge {
   padding: 6px 9px;
   border: 1px solid #e7e8fb;
@@ -1385,6 +1407,58 @@ textarea {
   color: #4a5770;
   font-size: 9px;
   font-weight: 700;
+}
+
+.coverage-html-summary {
+  display: grid;
+  gap: 4px;
+  margin: 12px 0;
+  color: #4a5770;
+  font-size: 9px;
+}
+
+.coverage-html-summary > span {
+  color: #98a2b3;
+  font-size: 8px;
+}
+
+.coverage-track {
+  height: 7px;
+  overflow: hidden;
+  margin-top: 3px;
+  border-radius: 99px;
+  background: #edf0f5;
+}
+
+.coverage-track > span {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  border-radius: inherit;
+  background: #dca45d;
+}
+
+.source-count-list {
+  display: grid;
+  gap: 6px;
+}
+
+.source-count-list > div {
+  display: grid;
+  grid-template-columns: 1fr auto 35px;
+  gap: 8px;
+  color: #7a869b;
+  font-size: 8px;
+}
+
+.source-count-list strong {
+  color: #46536b;
+  font-weight: 700;
+}
+
+.source-count-list small {
+  color: #9aa3b3;
+  text-align: right;
 }
 
 .details-line-chart,

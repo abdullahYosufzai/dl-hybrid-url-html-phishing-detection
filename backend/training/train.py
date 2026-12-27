@@ -55,6 +55,79 @@ def print_dataset_summary(
         )
 
 
+def build_dataset_summary(
+    records_by_split: dict[str, list[CsvRecord]],
+) -> dict[str, Any]:
+    """Summarize the exact records used for this training and evaluation run."""
+    combined_class_counts: Counter[int] = Counter()
+    combined_source_counts: Counter[str] = Counter()
+    url_length_sum = 0
+    max_url_length = 0
+    html_text_length_sum = 0
+    max_html_text_length = 0
+    readable_html_rows = 0
+    splits: dict[str, dict[str, Any]] = {}
+
+    for split_name, records in records_by_split.items():
+        class_counts = Counter(record.label for record in records)
+        source_counts = Counter(record.source for record in records)
+        split_readable_html_rows = 0
+        for record in records:
+            url_length = len(record.url)
+            url_length_sum += url_length
+            max_url_length = max(max_url_length, url_length)
+            if record.html:
+                html_length = len(record.html)
+                html_text_length_sum += html_length
+                max_html_text_length = max(max_html_text_length, html_length)
+                readable_html_rows += 1
+                split_readable_html_rows += 1
+
+        combined_class_counts.update(class_counts)
+        combined_source_counts.update(source_counts)
+        splits[split_name] = {
+            "rows": len(records),
+            "class_distribution": {
+                "legitimate": class_counts[0],
+                "phishing": class_counts[1],
+            },
+            "source_distribution": dict(sorted(source_counts.items())),
+            "readable_html_rows": split_readable_html_rows,
+        }
+
+    total_rows = sum(len(records) for records in records_by_split.values())
+    return {
+        "total_rows": total_rows,
+        "column_count": 4,
+        "columns": {
+            "url": "text",
+            "html": "text",
+            "label": "binary integer (0=legitimate, 1=phishing)",
+            "source": "category",
+        },
+        "class_distribution": {
+            "legitimate": combined_class_counts[0],
+            "phishing": combined_class_counts[1],
+        },
+        "source_distribution": dict(sorted(combined_source_counts.items())),
+        "readable_html_rows": readable_html_rows,
+        "url_length": {
+            "mean": url_length_sum / total_rows if total_rows else 0.0,
+            "max": max_url_length,
+        },
+        "cleaned_html_text_length": {
+            "mean": (
+                html_text_length_sum / readable_html_rows
+                if readable_html_rows
+                else 0.0
+            ),
+            "max": max_html_text_length,
+            "rows_with_text": readable_html_rows,
+        },
+        "splits": splits,
+    }
+
+
 def create_dataloader(
     records: list[CsvRecord],
     url_vocabulary: dict[str, int],
@@ -331,6 +404,11 @@ def main() -> None:
     }
     with (ARTIFACTS_DIR / "test_metrics.json").open("w", encoding="utf-8") as file:
         json.dump(test_metrics, file, indent=2)
+    dataset_summary = build_dataset_summary(records)
+    with (ARTIFACTS_DIR / "dataset_summary.json").open(
+        "w", encoding="utf-8"
+    ) as file:
+        json.dump(dataset_summary, file, indent=2)
 
     print("\nBest validation F1:", f"{best_f1:.4f}")
     print(f"Test samples: {test_metrics['test_samples']:,}")

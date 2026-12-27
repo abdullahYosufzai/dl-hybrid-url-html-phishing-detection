@@ -1,4 +1,5 @@
 import csv
+import json
 import sys
 from contextlib import asynccontextmanager
 from functools import lru_cache
@@ -277,6 +278,30 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
 )
+
+
+@app.get("/project-info")
+def get_project_info() -> dict[str, Any]:
+    """Return dataset and evaluation summaries from the latest training run."""
+    artifact_paths = {
+        "dataset": ARTIFACTS_DIR / "dataset_summary.json",
+        "metrics": ARTIFACTS_DIR / "test_metrics.json",
+        "history": ARTIFACTS_DIR / "training_history.json",
+    }
+    project_info: dict[str, Any] = {}
+    try:
+        for section, path in artifact_paths.items():
+            with path.open("r", encoding="utf-8") as artifact_file:
+                project_info[section] = json.load(artifact_file)
+    except (OSError, json.JSONDecodeError) as error:
+        raise HTTPException(
+            status_code=503,
+            detail=(
+                "Project summary artifacts are unavailable or invalid. "
+                "Retrain the model to regenerate them."
+            ),
+        ) from error
+    return project_info
 
 
 @app.get("/health")

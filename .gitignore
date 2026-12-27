@@ -2,7 +2,8 @@
 !/backend/
 !/frontend/
 !/.gitignore
-!/PROJECT_INFORMATION.md
+!PROJECT_INFORMATION.md
+!Presentation_Content.md
 !/Hybrid_Phishing_Detection_Project.ipynb
 !/research_papers
 

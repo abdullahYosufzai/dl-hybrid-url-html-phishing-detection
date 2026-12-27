@@ -123,6 +123,9 @@ uvicorn backend.app.main:app --reload
 The API is available at `http://127.0.0.1:8000`. Check model/API readiness at
 `http://127.0.0.1:8000/health` and browse the interactive API docs at
 `http://127.0.0.1:8000/docs`.
+The `GET /project-info` endpoint serves the dataset summary, training history,
+and test metrics used by the Project Details panel. These summaries are
+refreshed when training completes.
 
 The `POST /predict` endpoint accepts JSON containing a required `url` and an
 optional `html` string:
