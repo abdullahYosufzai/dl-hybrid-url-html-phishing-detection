@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import ProjectDetails from "./ProjectDetails.jsx";
 
 const API_URL = (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000")
@@ -76,10 +76,45 @@ export default function App() {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [url, setUrl] = useState("");
   const [html, setHtml] = useState("");
+  const [testSamples, setTestSamples] = useState([]);
+  const [testSamplesError, setTestSamplesError] = useState("");
+  const [selectedTestSampleId, setSelectedTestSampleId] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
   const detailsButtonRef = useRef(null);
+  const selectedTestSample = testSamples.find(
+    (sample) => sample.id === selectedTestSampleId,
+  );
+
+  useEffect(() => {
+    const controller = new AbortController();
+    async function loadTestSamples() {
+      try {
+        const response = await fetch(
+          `${import.meta.env.BASE_URL}presentation_test_samples.json`,
+          { signal: controller.signal },
+        );
+        if (!response.ok) {
+          throw new Error("Presentation test samples could not be loaded.");
+        }
+        const payload = await response.json();
+        if (!Array.isArray(payload.samples) || payload.samples.length !== 50) {
+          throw new Error("The presentation test sample file is invalid.");
+        }
+        setTestSamples(payload.samples);
+      } catch (requestError) {
+        if (requestError.name === "AbortError") return;
+        setTestSamplesError(
+          requestError instanceof Error
+            ? requestError.message
+            : "Unable to load presentation test samples.",
+        );
+      }
+    }
+    loadTestSamples();
+    return () => controller.abort();
+  }, []);
 
   const closeDetails = useCallback(() => {
     setDetailsOpen(false);
@@ -182,6 +217,61 @@ export default function App() {
             <span className="input-count">01 / 02</span>
           </div>
           <form onSubmit={handleSubmit}>
+            <div className="presentation-sample-picker">
+              <div className="presentation-sample-heading">
+                <label htmlFor="presentation-sample">
+                  Presentation test case <span>(optional)</span>
+                </label>
+                <a
+                  download
+                  href={`${import.meta.env.BASE_URL}presentation_test_samples.json`}
+                >
+                  Download JSON
+                </a>
+              </div>
+              <select
+                id="presentation-sample"
+                onChange={(event) => {
+                  const sample = testSamples.find(
+                    (item) => item.id === event.target.value,
+                  );
+                  setSelectedTestSampleId(sample?.id || "");
+                  if (sample) {
+                    setUrl(sample.url);
+                    setHtml(sample.html);
+                    setError("");
+                    setResult(null);
+                  }
+                }}
+                value={selectedTestSampleId}
+              >
+                <option value="">
+                  {testSamplesError
+                    ? "Samples unavailable"
+                    : `Choose from ${testSamples.length || 50} balanced cases`}
+                </option>
+                {testSamples.map((sample) => (
+                  <option key={sample.id} value={sample.id}>
+                    {sample.id} · {sample.label_name} · {sample.source} ·{" "}
+                    {sample.html_available ? "with HTML" : "URL only"}
+                  </option>
+                ))}
+              </select>
+              {selectedTestSample ? (
+                <p className="field-hint">
+                  Ground-truth label: <strong>{selectedTestSample.label_name}</strong>.
+                  {selectedTestSample.html_available
+                    ? " Sanitized visible-text HTML was loaded."
+                    : " This case tests URL-only input."}
+                </p>
+              ) : (
+                <p className="field-hint">
+                  Choose a held-out test example to fill the URL and HTML fields.
+                  Labels are ground truth; the model may disagree.
+                  {testSamplesError ? ` ${testSamplesError}` : ""}
+                </p>
+              )}
+            </div>
             <label htmlFor="url">Website URL</label>
             <div className="url-field">
               <span className="url-prefix" aria-hidden="true">↗</span>
@@ -189,7 +279,10 @@ export default function App() {
                 autoComplete="url"
                 id="url"
                 maxLength={2048}
-                onChange={(event) => setUrl(event.target.value)}
+                onChange={(event) => {
+                  setUrl(event.target.value);
+                  setSelectedTestSampleId("");
+                }}
                 placeholder="https://example.com"
                 type="text"
                 value={url}
@@ -203,7 +296,10 @@ export default function App() {
             <textarea
               id="html"
               maxLength={1_000_000}
-              onChange={(event) => setHtml(event.target.value)}
+              onChange={(event) => {
+                setHtml(event.target.value);
+                setSelectedTestSampleId("");
+              }}
               placeholder={"Paste page HTML here for a more complete analysis…\n\n<html>\n  ...\n</html>"}
               rows={8}
               value={html}
@@ -263,6 +359,16 @@ export default function App() {
       </div>
 
       {result && <ResultCard result={result} />}
+      {result && selectedTestSample && (
+        <p className="demo-label-comparison" role="status">
+          Dataset label: <strong>{selectedTestSample.label_name}</strong>
+          {" · "}Model prediction: <strong>{result.prediction}</strong>
+          {" · "}
+          {selectedTestSample.label_name === result.prediction
+            ? "Match"
+            : "Different from ground truth"}
+        </p>
+      )}
 
       {detailsOpen && <ProjectDetails onClose={closeDetails} />}
 

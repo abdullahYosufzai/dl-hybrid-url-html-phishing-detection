@@ -234,6 +234,17 @@ These checks do not prove that the test result is invalid. They identify limitat
 
 **Suggested visual:** Stacked bars showing the near-equal class counts per partition, plus a callout: “2.65% readable HTML; exact URLs isolated, domains not evaluated.”
 
+### Practical demonstration cases
+
+The web interface provides a selector backed by
+`frontend/public/presentation_test_samples.json`. It contains **50 balanced
+examples (25 legitimate and 25 phishing)** from the held-out test split. The
+examples include sanitized visible-text HTML where available and empty HTML
+for URL-only cases. The selector loads the URL and HTML into the scanner; the
+page then displays the model prediction alongside the dataset ground-truth
+label. The examples are a balanced demo sample and are not representative of
+the full dataset's 2.65% HTML coverage.
+
 ---
 
 ## 8. Experimental Setup & Training Details

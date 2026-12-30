@@ -34,6 +34,8 @@ compphish_only/
 │   ├── requirements.txt
 │   └── README.md
 ├── frontend/
+│   ├── public/
+│   │   └── presentation_test_samples.json
 │   └── React + Vite application
 └── README.md
 ```
@@ -109,6 +111,15 @@ before drawing conclusions about multimodal performance.
 Dataset files and model artifacts are excluded from Git because of their
 size. If you replace or restore the CSV files, retrain the model so the
 checkpoint and evaluation report correspond to those exact splits.
+
+## Presentation test cases
+
+The web page includes a **Presentation test case** selector that fills in
+the URL and sanitized HTML for a held-out test example. After analysis, the
+page compares the model prediction with the dataset ground-truth label. There
+are 50 balanced examples (25 per class), including HTML-present and URL-only
+cases. Download the same examples from
+[presentation_test_samples.json](frontend/public/presentation_test_samples.json).
 
 ## Run the backend
 

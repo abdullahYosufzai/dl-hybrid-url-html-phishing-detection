@@ -1,0 +1,463 @@
+{
+  "title": "Presentation phishing-detection test cases",
+  "description": "50 balanced examples selected reproducibly from the held-out test split. The html field contains sanitized visible-text-only HTML where available; an empty html string demonstrates URL-only inference. Labels are dataset ground truth.",
+  "source_file": "backend/datasets/test.csv",
+  "total": 50,
+  "class_distribution": {
+    "legitimate": 25,
+    "phishing": 25
+  },
+  "html_available": 24,
+  "samples": [
+    {
+      "url": "https://ligadunia365-asli.xyz/",
+      "html": "",
+      "label": 0,
+      "label_name": "Legitimate",
+      "source": "Tranco",
+      "html_available": false,
+      "id": "case-01"
+    },
+    {
+      "url": "https://sso-coinbase--pro--cdn.webflow.io/",
+      "html": "<html><body><p>Official Site® | Coinbase Pro | Digital Asset Exchange® Coinbase Pro Login – Secure Access to Advanced Trading Log in to Coinbase Pro to access a robust trading platform designed for professional and advanced cryptocurrency traders. With secure login, you can manage your digital assets, execute trades with precision, and utilize advanced trading tools and analytics. Key Features: Advanced Trading Tools : Access a comprehensive suite of trading features, including real-time charting, order book depth, and customizable trading strategies. Secure Access : Enjoy top-tier security protocols to protect your account and assets, including two-factor authentication (2FA) and secure encryption. Comprehensive Dashboard : Manage your portfolio, view detailed trade history, and monitor market trends with an intuitive and user-friendly interface. High Liquidity : Benefit from deep liquidity and tight spreads to execute trades efficiently and at competitive rates. How to Log In: Visit the Coinbase Pro Website : Go to the Coinbase Pro login page. Enter Your Credentials : Provide your registered email address and password. Complete 2FA : Enter the verification code sent to your mobile device for added security. Access Your Account : Once logged in, manage your trades, review your portfolio, and execute advanced trading strategies. Log in to Coinbase Pro now to take advantage of its powerful trading features and secure environment tailored for professional cryptocurrency traders. ‍</p></body></html>",
+      "label": 1,
+      "label_name": "Phishing",
+      "source": "CompPhish",
+      "html_available": true,
+      "id": "case-02"
+    },
+    {
+      "url": "https://perfectdomain.com/domain/legacyclix.com",
+      "html": "<html><body><p>Legacyclix.com is for sale - PerfectDomain.com Your browser (Chrome 58) is outdated. Upgrade for the best experience. Upgrade now Sign In Register Buy Domains Buy Domains Brand Advisor By Categories By Tags Acquisitions Sell Domains About Us About Us FAQs How It Works Partner Program Contact Us Legal Sign In Get a free logo with your purchase of LEGACYCLIX.COM We have a 90%+ satisfaction rate from our customers LegacyCLix.com 1999 Category: Tech Price: $3,299 USD Buy Now Payment Plan Pay $ 326.60 now then $ 144 /month for 23 months ( 10 % installment service fee is included ) Pay $ 326.60 now then $ 144 /month for 23 months 12 18 24 Choose length ( + 10 % installment service fee ) Buy with Payment Plan » Want to know more about your benefits? Questions? Call 1-833-878-5115 We accept: Registered with:</p></body></html>",
+      "label": 0,
+      "label_name": "Legitimate",
+      "source": "CompPhish",
+      "html_available": true,
+      "id": "case-03"
+    },
+    {
+      "url": "https://www.paradoxinteractive.com/our-games/discover",
+      "html": "<html><body><p>Discover - Paradox Interactive Skip to content Our games Current Page: Discover Our brands All games On Sale Merch Join Our Playtests Paradox Arc</p></body></html>",
+      "label": 0,
+      "label_name": "Legitimate",
+      "source": "CompPhish",
+      "html_available": true,
+      "id": "case-04"
+    },
+    {
+      "url": "https://global.18-183-135-220.cprapid.com/US-en/retry.php?cmd=_session=US&fe6e3d0ffa76623ef9123d4455c954f9&dispatch=c6a125f940aa4273636bf24444e34058667b892a",
+      "html": "<html><body><p>Netflix Processing your information... Sign out × Your card is not supported. Please use a different card. Enter payment details There appears to be a problem with the card you are trying to use. Please use a different card. Name on card Card number Expiration date CVV Your payments will be processed internationally. Additional bank fees may apply. By checking the checkbox below, you agree that Netflix will automatically continue your membership and charge the membership fee to your payment method until you cancel. You may cancel at any time to avoid future charges. I agree. Save Questions? Call 800 914 143 FAQ Help Center Terms of use Privacy Cookie preferences Corporate information</p></body></html>",
+      "label": 1,
+      "label_name": "Phishing",
+      "source": "CompPhish",
+      "html_available": true,
+      "id": "case-05"
+    },
+    {
+      "url": "https://meta-flight.pages.dev/meta_for_business",
+      "html": "",
+      "label": 1,
+      "label_name": "Phishing",
+      "source": "OpenPhish",
+      "html_available": false,
+      "id": "case-06"
+    },
+    {
+      "url": "https://pojook.com/",
+      "html": "",
+      "label": 0,
+      "label_name": "Legitimate",
+      "source": "Tranco",
+      "html_available": false,
+      "id": "case-07"
+    },
+    {
+      "url": "https://ungu.in/earhaergevggrhrty",
+      "html": "<html><body><p>Ungu.in - Ubah Tautan Menjadi Senyuman Tautan Tidak ditemukan Maaf, tautan ungu.in/earhaergevggrhrty tidak ditemukan Home</p></body></html>",
+      "label": 1,
+      "label_name": "Phishing",
+      "source": "CompPhish",
+      "html_available": true,
+      "id": "case-08"
+    },
+    {
+      "url": "https://www.pscp.tv/",
+      "html": "<html><body><p>Watch LIVE Log in Periscope is saying goodbye 👋 Periscope is grateful to you for going LIVE together and being part of this community. Past public broadcasts will continue to be available on Periscope web. Learn more Keep the conversation going on Twitter. Go to Twitter</p></body></html>",
+      "label": 0,
+      "label_name": "Legitimate",
+      "source": "CompPhish",
+      "html_available": true,
+      "id": "case-09"
+    },
+    {
+      "url": "https://www.quasargaming.com/",
+      "html": "<html><body><p>50 Freispiele ohne Einzahlung sofort erhältlich</p></body></html>",
+      "label": 0,
+      "label_name": "Legitimate",
+      "source": "CompPhish",
+      "html_available": true,
+      "id": "case-10"
+    },
+    {
+      "url": "https://iranestekhdam.ir/",
+      "html": "<html><body><p>ایران استخدام | باسابقه‌ترین سایت آگهی‌ استخدام و کاریابی اینترنتی منوی کاربری خانه درج آگهی استخدام جستجوی شغل ذخیره‌ها اپلیکیشن استخدام کارجویان کارفرمایان فروشگاه فایل استخدامی فروشگاه کتاب استخدامی سه‌شنبه‌های کار قوانین و مقررات درباره ما تماس با ما جستجوی شغل درج آگهی استخدام ورود کاربر ثبت نام کارفرمایان ثبت نام ورود کارجویان ثبت نام ورود × دریافت آگهی در اپلیکیشن دانلود برنامه تازه چه خبر؟ بانک‌ها آموزش و پرورش نیروهای مسلح دستگاه‌های اجرایی پتروشیمی و فولاد منابع مطالعاتی 3شنبه‌های کار استخدام ویژه آزمون استخدامی استخدام خصوصی</p></body></html>",
+      "label": 0,
+      "label_name": "Legitimate",
+      "source": "CompPhish",
+      "html_available": true,
+      "id": "case-11"
+    },
+    {
+      "url": "https://allegrolokalne.pl-ogloszezenie1248918928.shop/",
+      "html": "",
+      "label": 1,
+      "label_name": "Phishing",
+      "source": "PhishTank",
+      "html_available": false,
+      "id": "case-12"
+    },
+    {
+      "url": "https://imgflip.com/",
+      "html": "<html><body><p>Imgflip - Create and Share Awesome Images Create Make a Meme Make a GIF or Short Video Login Login Signup Add to Home Screen auto Help &amp; Feedback Make a meme Make a GIF AI Meme My Creations Log In Top User Templates All Meme Streams All fun Imgflip Pro No watermarks, AI tools, higher quality, and more See Benefits Suggestions for Imgflip? Send Feedback Free Basic Pro Access over 1 million meme templates Yes Yes Yes Disable ads No Yes Yes AI creation tools No Yes Yes Remove imgflip.com watermark when creating memes No Yes Yes Remove watermark from GIFs/animated memes. Higher quality GIFs. No No Yes 3.95/mo 9.95/mo selected Go Pro 4.95 / month 3.95 / month Bill Yearly (save 20%) Free Pro Remove \"imgflip.com\" watermark when creating GIFs and memes No Yes Unlimited AI creation No Yes Disable all ads No Yes Crop, Rotate, Reverse, Forverse✨, Draw, Slow Mo, add text/images &amp; more Yes Yes Video to GIF Max frames per GIF 160 1600 (smoother animation) Max Dimensions 360x360 (not HD) Unlimited (UHD &amp; beyond!) Max Total Resolution (Frames × Width × Height) 12M 240M Max Video Segment Length 24 Seconds 240 Seconds Sound on GIFs No Yes Images to GIF Max frames per GIF 1600 Unlimited Max Dimensions 500x500 (not HD) Unlimited (UHD &amp; beyond!) 12.95 / month 9.95 / month Bill Yearly (save 23%) Imgflip Pro GIF Maker Meme Generator Blank Meme Templates GIF Templates Chart Maker Demotivational Maker Image Resizer About Privacy Terms API Slack App Request Image Removal Facebook Twitter Android App C</p></body></html>",
+      "label": 0,
+      "label_name": "Legitimate",
+      "source": "CompPhish",
+      "html_available": true,
+      "id": "case-13"
+    },
+    {
+      "url": "https://www.inpex.co.jp/",
+      "html": "",
+      "label": 0,
+      "label_name": "Legitimate",
+      "source": "PhiUSIIL",
+      "html_available": false,
+      "id": "case-14"
+    },
+    {
+      "url": "https://www.iridium.com/",
+      "html": "<html><body><p>Iridium Satellite Communications | Your World. Our Network.</p></body></html>",
+      "label": 0,
+      "label_name": "Legitimate",
+      "source": "CompPhish",
+      "html_available": true,
+      "id": "case-15"
+    },
+    {
+      "url": "https://inicio-seguridadmsn-2025.replit.app/",
+      "html": "<html><body><p>Iniciar Sesión VerNzUxODg3NTY1ODQzOTc1 Iniciar sesión No tienes cuenta? Crea una! Opciones de inicio de sesión Opciones de inicio de sesión</p></body></html>",
+      "label": 1,
+      "label_name": "Phishing",
+      "source": "CompPhish",
+      "html_available": true,
+      "id": "case-16"
+    },
+    {
+      "url": "http://154.216.19.78/create.py",
+      "html": "",
+      "label": 1,
+      "label_name": "Phishing",
+      "source": "LegitPhish",
+      "html_available": false,
+      "id": "case-17"
+    },
+    {
+      "url": "https://www.canadapost-postescanada.ca/cpc/en/home.page",
+      "html": "<html><body><p>Mailing and shipping for Personal and Business | Canada Post</p></body></html>",
+      "label": 0,
+      "label_name": "Legitimate",
+      "source": "CompPhish",
+      "html_available": true,
+      "id": "case-18"
+    },
+    {
+      "url": "https://glowin88exp.com/",
+      "html": "",
+      "label": 0,
+      "label_name": "Legitimate",
+      "source": "Tranco",
+      "html_available": false,
+      "id": "case-19"
+    },
+    {
+      "url": "https://milfs.com/",
+      "html": "<html><body><p>Your browser is no longer supported. Please upgrade to the latest version of Chrome, Microsoft Edge, Firefox or Safari to continue to enjoy our site. chrome edge firefox safari Please call or email Customer support if you need further assistance. © 2003 - 2025 milfs.com. All rights reserved.</p></body></html>",
+      "label": 0,
+      "label_name": "Legitimate",
+      "source": "CompPhish",
+      "html_available": true,
+      "id": "case-20"
+    },
+    {
+      "url": "http://kuckoin-usalogi.godaddysites.com/",
+      "html": "<html><body><p>KÚCOIN LOGIN | BITCOIN &amp; CRYPTO</p></body></html>",
+      "label": 1,
+      "label_name": "Phishing",
+      "source": "CompPhish",
+      "html_available": true,
+      "id": "case-21"
+    },
+    {
+      "url": "https://8pietro.pl/",
+      "html": "",
+      "label": 0,
+      "label_name": "Legitimate",
+      "source": "Tranco",
+      "html_available": false,
+      "id": "case-22"
+    },
+    {
+      "url": "https://sbradioterapia.com.br/",
+      "html": "",
+      "label": 0,
+      "label_name": "Legitimate",
+      "source": "Tranco",
+      "html_available": false,
+      "id": "case-23"
+    },
+    {
+      "url": "https://web.pancake.run/liquidity/pools?chain=bsc&network=8000001001",
+      "html": "",
+      "label": 1,
+      "label_name": "Phishing",
+      "source": "OpenPhish",
+      "html_available": false,
+      "id": "case-24"
+    },
+    {
+      "url": "http://invalidengagepro.vercel.app/get_help",
+      "html": "<html><body><p>New Tab Your browser does not support the video tag.</p></body></html>",
+      "label": 1,
+      "label_name": "Phishing",
+      "source": "CompPhish",
+      "html_available": true,
+      "id": "case-25"
+    },
+    {
+      "url": "https://docs.lighting.com/personal/richard_verduin_signify_com/_layouts/15/guestaccess.aspx?email=A3mail@b.c&e=1Vremd&share=EuhqrPsXrilLuCaZtpF6UIwBBhBb0oXUnNpkPNlQGS50kA",
+      "html": "",
+      "label": 1,
+      "label_name": "Phishing",
+      "source": "OpenPhish",
+      "html_available": false,
+      "id": "case-26"
+    },
+    {
+      "url": "https://www.lavanti.fi/",
+      "html": "",
+      "label": 0,
+      "label_name": "Legitimate",
+      "source": "PhiUSIIL",
+      "html_available": false,
+      "id": "case-27"
+    },
+    {
+      "url": "http://is.gd/bpercardentra",
+      "html": "",
+      "label": 1,
+      "label_name": "Phishing",
+      "source": "PhiUSIIL",
+      "html_available": false,
+      "id": "case-28"
+    },
+    {
+      "url": "https://www.bergfex.at/",
+      "html": "",
+      "label": 0,
+      "label_name": "Legitimate",
+      "source": "PhiUSIIL",
+      "html_available": false,
+      "id": "case-29"
+    },
+    {
+      "url": "https://ploubezre.fr/",
+      "html": "",
+      "label": 0,
+      "label_name": "Legitimate",
+      "source": "Tranco",
+      "html_available": false,
+      "id": "case-30"
+    },
+    {
+      "url": "http://sso---kraken-cdn--k-auth.webflow.io/",
+      "html": "<html><body><p>Kraken.com login: Buy, Sell and Margin Trade Bitcoin</p></body></html>",
+      "label": 1,
+      "label_name": "Phishing",
+      "source": "CompPhish",
+      "html_available": true,
+      "id": "case-31"
+    },
+    {
+      "url": "https://ip-lambda.com/",
+      "html": "",
+      "label": 0,
+      "label_name": "Legitimate",
+      "source": "Tranco",
+      "html_available": false,
+      "id": "case-32"
+    },
+    {
+      "url": "https://90554211467432115765.weebly.com/",
+      "html": "",
+      "label": 1,
+      "label_name": "Phishing",
+      "source": "OpenPhish",
+      "html_available": false,
+      "id": "case-33"
+    },
+    {
+      "url": "https://www.electricimp.com/",
+      "html": "",
+      "label": 0,
+      "label_name": "Legitimate",
+      "source": "PhiUSIIL",
+      "html_available": false,
+      "id": "case-34"
+    },
+    {
+      "url": "https://samtbant.sbs/",
+      "html": "",
+      "label": 1,
+      "label_name": "Phishing",
+      "source": "OpenPhish",
+      "html_available": false,
+      "id": "case-35"
+    },
+    {
+      "url": "https://jjor.net/",
+      "html": "",
+      "label": 0,
+      "label_name": "Legitimate",
+      "source": "Tranco",
+      "html_available": false,
+      "id": "case-36"
+    },
+    {
+      "url": "http://conn.masjesu.zip/bins/QVxiV2PcuzKm9mDrJwEjYHrvF6kSDPYS7L",
+      "html": "",
+      "label": 1,
+      "label_name": "Phishing",
+      "source": "LegitPhish",
+      "html_available": false,
+      "id": "case-37"
+    },
+    {
+      "url": "https://us3.campaign-archive.com/?u=825191eff172b41566d29a7e6&id=65d09f64d6",
+      "html": "<html><body><p>____ / ___M ]__ C{ ( o o )} { •• \\___ ––––´ You probably found this page because one of our subscribers used Mailchimp to send you an email campaign and you traced a link in the email back here to investigate. Mailchimp is a marketing platform that serves millions of companies of all shapes and sizes, from all over the world. We send more than 1 billion emails every day, and we help our customers comply with spam laws and best practices so they can get their campaigns into their subscribers' inboxes. |\\/| _ .| _|_ . _ _ | |(_|||(_| )|||||_) | Love What You Do</p></body></html>",
+      "label": 1,
+      "label_name": "Phishing",
+      "source": "CompPhish",
+      "html_available": true,
+      "id": "case-38"
+    },
+    {
+      "url": "https://us19.campaign-archive.com/?u=68481646b56950264eaf85136&id=7487b7830e",
+      "html": "<html><body><p>____ / ___M ]__ C{ ( o o )} { •• \\___ ––––´ You probably found this page because one of our subscribers used Mailchimp to send you an email campaign and you traced a link in the email back here to investigate. Mailchimp is a marketing platform that serves millions of companies of all shapes and sizes, from all over the world. We send more than 1 billion emails every day, and we help our customers comply with spam laws and best practices so they can get their campaigns into their subscribers' inboxes. |\\/| _ .| _|_ . _ _ | |(_|||(_| )|||||_) | Love What You Do</p></body></html>",
+      "label": 1,
+      "label_name": "Phishing",
+      "source": "CompPhish",
+      "html_available": true,
+      "id": "case-39"
+    },
+    {
+      "url": "https://www.rev.com/",
+      "html": "<html><body><p>#1 Speech to Text Service in the World | Rev</p></body></html>",
+      "label": 0,
+      "label_name": "Legitimate",
+      "source": "CompPhish",
+      "html_available": true,
+      "id": "case-40"
+    },
+    {
+      "url": "https://t0lathorrab1t88-bi7z.vercel.app/meta.sp",
+      "html": "<html><body><p>Meta For Business Your browser does not support the video tag.</p></body></html>",
+      "label": 1,
+      "label_name": "Phishing",
+      "source": "CompPhish",
+      "html_available": true,
+      "id": "case-41"
+    },
+    {
+      "url": "https://confirmaccount-verifynow-supportcenter.pages.dev/",
+      "html": "<html><body><p>Error 404 (Not Found)!!1 404. That’s an error. The requested URL /404 was not found on this server. That’s all we know.</p></body></html>",
+      "label": 1,
+      "label_name": "Phishing",
+      "source": "CompPhish",
+      "html_available": true,
+      "id": "case-42"
+    },
+    {
+      "url": "https://qq2010ccw.com/",
+      "html": "<html><body><p>The domain qq2010ccw.com is for sale. To purchase, call Afternic.com at +1 781-373-6847 or 855-201-2286. Click here for more details. qq2010ccw.com Copyright © qq2010ccw.com. All rights reserved. Privacy Policy</p></body></html>",
+      "label": 0,
+      "label_name": "Legitimate",
+      "source": "CompPhish",
+      "html_available": true,
+      "id": "case-43"
+    },
+    {
+      "url": "https://www.auraschoolpmna.com/assis",
+      "html": "",
+      "label": 1,
+      "label_name": "Phishing",
+      "source": "PhiUSIIL",
+      "html_available": false,
+      "id": "case-44"
+    },
+    {
+      "url": "https://l.ead.me/bfNAnE",
+      "html": "<html><body><p>Coinbase - Sign In Coinbase logo Sign up Sign in to Business Sign in to Coinbase</p></body></html>",
+      "label": 1,
+      "label_name": "Phishing",
+      "source": "CompPhish",
+      "html_available": true,
+      "id": "case-45"
+    },
+    {
+      "url": "https://www.dorpsradio.nl/",
+      "html": "",
+      "label": 0,
+      "label_name": "Legitimate",
+      "source": "PhiUSIIL",
+      "html_available": false,
+      "id": "case-46"
+    },
+    {
+      "url": "https://kamalaharris.com/",
+      "html": "<html><body><p>The Office of Kamala D. Harris</p></body></html>",
+      "label": 0,
+      "label_name": "Legitimate",
+      "source": "CompPhish",
+      "html_available": true,
+      "id": "case-47"
+    },
+    {
+      "url": "http://117.253.214.60:38814/i",
+      "html": "",
+      "label": 1,
+      "label_name": "Phishing",
+      "source": "LegitPhish",
+      "html_available": false,
+      "id": "case-48"
+    },
+    {
+      "url": "https://wordpress-179914-1408347.cloudwaysapps.com/bancad",
+      "html": "",
+      "label": 1,
+      "label_name": "Phishing",
+      "source": "PhiUSIIL",
+      "html_available": false,
+      "id": "case-49"
+    },
+    {
+      "url": "https://ipfs.io/ipfs/bafkreihvuylqykgpxmvppymgq6spbgfgpfky47brcykh5u3khdc2ct44du",
+      "html": "",
+      "label": 1,
+      "label_name": "Phishing",
+      "source": "OpenPhish",
+      "html_available": false,
+      "id": "case-50"
+    }
+  ]
+}

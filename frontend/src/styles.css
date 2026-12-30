@@ -271,6 +271,63 @@ form label span {
   font-weight: 500;
 }
 
+.presentation-sample-picker {
+  margin-bottom: 20px;
+  padding: 12px;
+  border: 1px solid #e8eaf4;
+  border-radius: 10px;
+  background: #fafaff;
+}
+
+.presentation-sample-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.presentation-sample-heading label {
+  margin-bottom: 8px;
+}
+
+.presentation-sample-heading a {
+  color: #575dc8;
+  font-size: 9px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.presentation-sample-heading a:hover {
+  text-decoration: underline;
+}
+
+.presentation-sample-picker select {
+  width: 100%;
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1px solid #e3e7ef;
+  border-radius: 8px;
+  color: #35425a;
+  background: #fff;
+  font: inherit;
+  font-size: 10px;
+}
+
+.presentation-sample-picker select:focus {
+  border-color: #8d90eb;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(83, 88, 216, 0.09);
+}
+
+.presentation-sample-picker .field-hint {
+  margin: 8px 0 0;
+}
+
+.presentation-sample-picker .field-hint strong {
+  color: #4a5770;
+}
+
 .url-field {
   position: relative;
 }
@@ -526,6 +583,18 @@ textarea {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+}
+
+.demo-label-comparison {
+  width: min(620px, calc(100% - 48px));
+  margin: 12px auto 0;
+  color: #758197;
+  font-size: 11px;
+  text-align: center;
+}
+
+.demo-label-comparison strong {
+  color: #3d4960;
 }
 
 .result-heading {

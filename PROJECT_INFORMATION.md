@@ -328,6 +328,11 @@ test metrics from `/project-info`. It displays split and class counts,
 readable-HTML coverage, source counts, the confusion matrix, and training
 curves; balanced readable test examples are loaded from `/samples`.
 
+The scanner also includes a selector for 50 balanced held-out presentation
+examples from `frontend/public/presentation_test_samples.json`. It fills
+the URL and sanitized HTML fields and compares the prediction to the
+dataset label.
+
 The frontend uses `VITE_API_URL`, defaulting to `http://127.0.0.1:8000`. It submits JSON to `/predict` and fetches `/samples` for the details dialog. The backend CORS configuration permits the default Vite origins `http://localhost:5173` and `http://127.0.0.1:5173`.
 
 # 11. Project Structure
@@ -361,6 +366,8 @@ The frontend uses `VITE_API_URL`, defaulting to `http://127.0.0.1:8000`. It subm
 │   ├── requirements.txt
 │   └── README.md
 ├── frontend/
+│   ├── public/
+│   │   └── presentation_test_samples.json
 │   ├── src/
 │   │   ├── App.jsx
 │   │   ├── ProjectDetails.jsx
