@@ -130,6 +130,8 @@ FastAPI:
 source .venv/bin/activate
 uvicorn backend.app.main:app --reload
 ```
+Or skip activation and run it directly:
+./.venv/bin/python -m uvicorn backend.app.main:app --reload
 
 The API is available at `http://127.0.0.1:8000`. Check model/API readiness at
 `http://127.0.0.1:8000/health` and browse the interactive API docs at
