@@ -14,6 +14,8 @@ from torch.utils.data import Dataset
 REQUIRED_COLUMNS = {"url", "html", "label", "source"}
 HTML_TOKEN_PATTERN = re.compile(r"\w+|[^\w\s]", flags=re.UNICODE)
 
+#import re imports Python's built-in Regular Expression (Regex) module.
+#The re module is used to search, find, match, extract, and replace patterns in text.
 
 @dataclass(frozen=True)
 class CsvRecord:

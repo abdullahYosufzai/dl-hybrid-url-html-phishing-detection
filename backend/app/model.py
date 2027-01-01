@@ -10,14 +10,14 @@ class HybridPhishingModel(nn.Module):
 
     def __init__(
         self,
-        url_vocab_size: int,
-        html_vocab_size: int,
-        url_embedding_dim: int = 48,
-        html_embedding_dim: int = 96,
-        url_features: int = 96,
-        html_features: int = 128,
-        lstm_hidden_size: int = 96,
-        dropout: float = 0.35,
+        url_vocab_size: int, #Number of URL tokens
+        html_vocab_size: int, #Number of HTML tokens
+        url_embedding_dim: int = 48, # URL embedding vector size
+        html_embedding_dim: int = 96, #HTML embedding vector size
+        url_features: int = 96, #URL extracted feature size
+        html_features: int = 128, #HTML extracted feature size
+        lstm_hidden_size: int = 96, #Number of LSTM hidden units
+        dropout: float = 0.35, #Dropout probability
     ) -> None:
         super().__init__()
 
@@ -117,6 +117,7 @@ class HybridPhishingModel(nn.Module):
         html_vector = self.dropout(html_vector)
 
         # Late fusion: join the URL vector, HTML vector, and availability flag.
+        #squeeze() removes dimensions of size 1 from the tensor, so that the output is a 1D tensor of shape (batch_size,) instead of (batch_size, 1).
         fused = torch.cat((url_vector, html_vector, has_html.unsqueeze(1)), dim=1)
         return self.classifier(fused).squeeze(1)
 
@@ -139,3 +140,15 @@ def model_config_from_checkpoint(checkpoint: dict[str, Any]) -> dict[str, int | 
     if set(config) != expected_keys:
         raise ValueError("Checkpoint has an incomplete or unsupported model_config.")
     return config
+
+
+
+#parameter                  Default value	      Purpose
+# url_vocab_size	            Required	        Number of URL tokens
+# html_vocab_size	            Required	        Number of HTML tokens
+# url_embedding_dim	            48	                URL embedding vector size
+# html_embedding_dim	        96	                HTML embedding vector size
+# url_features	                96	                URL extracted feature size
+# html_features	                128	                HTML extracted feature size
+# lstm_hidden_size	            96	                Number of LSTM hidden units
+# dropout	                    0.35	            Dropout probability
